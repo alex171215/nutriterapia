@@ -53,8 +53,9 @@ export default function NutriCanvas({
     }
   };
 
-  // Ajuste de cámara ligeramente más abierta en Pomni / Dibujando / Cama para que NADA se corte
-  const cameraZ = mode === 'burrito' || mode === 'drawing' ? 5.65 : 5.35;
+  // Ajuste de cámara ligeramente más abierta para que NADA se corte ni toque la tarjeta superior
+  const cameraZ =
+    mode === 'burrito' || mode === 'drawing' ? 5.95 : mode === 'pomni' ? 5.75 : 5.5;
 
   return (
     <div
@@ -69,7 +70,7 @@ export default function NutriCanvas({
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [0, 0.25, cameraZ], fov: 38 }}
+          camera={{ position: [0, 0.36, cameraZ], fov: 39 }}
           gl={{ alpha: true, antialias: true }}
           className="w-full h-full"
         >

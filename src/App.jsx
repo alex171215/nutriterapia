@@ -53,9 +53,11 @@ export default function App() {
   const lastMoveTime = useRef(0);
   const lastNarcissusBurst = useRef(0);
   const nutriContainerRef = useRef(null);
+  const headerRef = useRef(null);
   const scratchProgressRef = useRef(0);
   const drawingAutoShownRef = useRef(false);
   const messageIndexRef = useRef(0);
+  const [headerBottom, setHeaderBottom] = useState(0);
 
   const {
     hasAudio,
@@ -68,7 +70,19 @@ export default function App() {
   } = useNutriAudio(activeMode, roundId);
 
   useEffect(() => {
+    const updateHeaderBottom = () => {
+      if (headerRef.current) {
+        setHeaderBottom(headerRef.current.getBoundingClientRect().bottom);
+      }
+    };
+    updateHeaderBottom();
+    const observer = headerRef.current ? new ResizeObserver(updateHeaderBottom) : null;
+    if (observer && headerRef.current) observer.observe(headerRef.current);
+    window.addEventListener('resize', updateHeaderBottom);
+
     return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', updateHeaderBottom);
       if (interactionTimer.current) clearTimeout(interactionTimer.current);
       if (fadeTimer.current) clearTimeout(fadeTimer.current);
       if (drawingModalTimer.current) clearTimeout(drawingModalTimer.current);
@@ -257,7 +271,10 @@ export default function App() {
       </div>
 
       {/* FRANJA SUPERIOR COMPACTA: Título, progreso y tarjeta de mensaje */}
-      <header className="z-20 w-full max-w-2xl mx-auto px-4 pt-3 md:pt-4 flex flex-col items-center gap-2.5 shrink-0">
+      <header
+        ref={headerRef}
+        className="z-20 w-full max-w-2xl mx-auto px-4 pt-3 md:pt-4 flex flex-col items-center gap-2.5 shrink-0"
+      >
         <div className="w-full text-center space-y-1.5">
           <h1 className="text-2xl md:text-3xl font-serif text-amber-900 opacity-90 flex items-center justify-center gap-2">
             <Sparkles className="text-amber-500 w-5 h-5" />
@@ -341,8 +358,12 @@ export default function App() {
           </button>
         )}
 
-        {/* Nota discreta en la base sin quitar espacio al 3D */}
-        <p className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[11px] text-amber-900/45 text-center whitespace-nowrap">
+        {/* Nota discreta en la base (oculta en móvil cuando está la barra de música para no chocar) */}
+        <p
+          className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[11px] text-amber-900/45 text-center whitespace-nowrap ${
+            hasAudio ? 'hidden md:block' : ''
+          }`}
+        >
           Tómate todo el tiempo que necesites. Este es un espacio seguro.
         </p>
       </section>
@@ -357,6 +378,7 @@ export default function App() {
         isMuted={isMuted}
         onTogglePlayPause={togglePlayPause}
         onToggleMute={toggleMute}
+        minTop={headerBottom}
       />
 
       {/* Modal con el dibujo terminado hecho a mano por Nutri */}
