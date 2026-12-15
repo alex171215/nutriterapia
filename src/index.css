@@ -1,3 +1,74 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(0.8) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-90px) scale(1.2) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bubble-up {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(12px, -55px) scale(1.05);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-8px, -115px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes narcissus-fly {
+  0% {
+    transform: translate(0, 0) scale(0.45) rotate(0deg);
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@keyframes steam-puff {
+  0% {
+    transform: translateY(8px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-18px) scale(1.05);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-88px) scale(1.7);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: float-up 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.animate-bubble-up {
+  animation: bubble-up 1.8s ease-out forwards;
+}
+
+.animate-narcissus-fly {
+  animation: narcissus-fly 1.9s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+
+.animate-steam-puff {
+  animation: steam-puff 2.1s ease-out forwards;
+}
