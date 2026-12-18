@@ -1,7 +1,8 @@
-import { Component, Suspense, useState, useEffect } from 'react';
+import { Component, Suspense, useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import NutriModel from './NutriModel';
+import { useIsMobileDevice } from '../../hooks/useIsMobileDevice';
 
 class CanvasErrorBoundary extends Component {
   constructor(props) {
@@ -52,15 +53,7 @@ export default function NutriCanvas({
   drawingProgress = 0,
   onPet,
 }) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  );
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const isMobile = useIsMobileDevice();
 
   const handlePointerMove = (e) => {
     onPet(e.clientX, e.clientY);

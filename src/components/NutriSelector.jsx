@@ -1,5 +1,6 @@
 import { useRef, useState, useLayoutEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Music } from 'lucide-react';
+import { useIsMobileDevice } from '../hooks/useIsMobileDevice';
 
 const MODE_OPTIONS = [
   { id: 'guitar', emoji: '🎸', label: 'Guitarra' },
@@ -23,6 +24,7 @@ export default function NutriSelector({
   minTop = 0,
 }) {
   const asideRef = useRef(null);
+  const isMobile = useIsMobileDevice();
   const [layoutStyle, setLayoutStyle] = useState({ top: '50%', maxHeight: '75dvh' });
 
   useLayoutEffect(() => {
@@ -120,7 +122,7 @@ export default function NutriSelector({
               <span className="text-base leading-none" aria-hidden="true">
                 {item.emoji}
               </span>
-              <span className="hidden sm:inline">{item.label}</span>
+              {!isMobile && <span>{item.label}</span>}
             </button>
           );
         })}

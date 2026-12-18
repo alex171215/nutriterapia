@@ -9,6 +9,7 @@ import {
   pickNextNutriMode,
 } from './services/sessionStorage';
 import { useNutriAudio } from './hooks/useNutriAudio';
+import { useIsMobileDevice } from './hooks/useIsMobileDevice';
 
 const POINTS_PER_MESSAGE = 15;
 
@@ -31,6 +32,7 @@ export default function App() {
   const committedPlanRef = useRef(null);
 
   const sessionMessages = sessionPlan.messages;
+  const isMobile = useIsMobileDevice();
 
   useEffect(() => {
     if (committedPlanRef.current === sessionPlan) return;
@@ -270,29 +272,43 @@ export default function App() {
         <div className="w-[620px] h-[620px] bg-amber-200 rounded-full blur-3xl opacity-50 absolute mix-blend-multiply" />
       </div>
 
-      {/* FRANJA SUPERIOR: En móvil ocupa 50% de la pantalla para mensajes grandes; en PC se mantiene igual */}
+      {/* FRANJA SUPERIOR: En móvil (incluso en modo escritorio del navegador) ocupa 50% para mensajes grandes */}
       <header
         ref={headerRef}
-        className="z-20 w-full max-w-2xl mx-auto px-3.5 md:px-4 pt-2.5 md:pt-4 flex flex-col items-center gap-1.5 md:gap-2.5 h-[50dvh] md:h-auto shrink-0"
+        className={`z-20 w-full max-w-2xl mx-auto px-3.5 pt-2.5 flex flex-col items-center shrink-0 ${
+          isMobile ? 'h-[50dvh] gap-1.5' : 'px-4 pt-4 gap-2.5 h-auto'
+        }`}
       >
-        <div className="w-full text-center space-y-1 md:space-y-1.5 shrink-0">
-          <h1 className="text-lg sm:text-xl md:text-3xl font-serif text-amber-900 opacity-90 flex items-center justify-center gap-1.5 md:gap-2">
-            <Sparkles className="text-amber-500 w-4 h-4 md:w-5 md:h-5" />
+        <div className={`w-full text-center shrink-0 ${isMobile ? 'space-y-1' : 'space-y-1.5'}`}>
+          <h1
+            className={`font-serif text-amber-900 opacity-90 flex items-center justify-center ${
+              isMobile ? 'text-xl gap-1.5' : 'text-3xl gap-2'
+            }`}
+          >
+            <Sparkles className={`text-amber-500 ${isMobile ? 'w-4 h-4' : 'w-5 h-5'}`} />
             Un momento de paz
-            <Sparkles className="text-amber-500 w-4 h-4 md:w-5 md:h-5" />
+            <Sparkles className={`text-amber-500 ${isMobile ? 'w-4 h-4' : 'w-5 h-5'}`} />
           </h1>
-          <p className="text-amber-800/75 text-[11px] sm:text-xs md:text-sm truncate px-2">
+          <p
+            className={`text-amber-800/75 truncate px-2 ${
+              isMobile ? 'text-xs' : 'text-sm'
+            }`}
+          >
             {MODE_HINTS[activeMode] || 'Desliza tu ratón o tu dedo suavemente para acariciar a Nutri.'}
           </p>
 
-          <div className="w-full max-w-md mx-auto space-y-0.5 md:space-y-1">
-            <div className="bg-white/60 rounded-full h-2 md:h-2.5 shadow-inner overflow-hidden backdrop-blur-sm border border-white/70">
+          <div className={`w-full max-w-md mx-auto ${isMobile ? 'space-y-0.5' : 'space-y-1'}`}>
+            <div
+              className={`bg-white/60 rounded-full shadow-inner overflow-hidden backdrop-blur-sm border border-white/70 ${
+                isMobile ? 'h-2' : 'h-2.5'
+              }`}
+            >
               <div
                 className="h-full bg-gradient-to-r from-rose-300 to-amber-400 transition-all duration-300 ease-out"
                 style={{ width: `${progressPercentage}%` }}
               />
             </div>
-            <p className="text-[11px] md:text-xs text-amber-800/65 font-medium">
+            <p className={`text-amber-800/65 font-medium ${isMobile ? 'text-[11px]' : 'text-xs'}`}>
               {isRoundComplete
                 ? 'Ronda completada ✨ Puedes empezar una nueva ronda cuando quieras.'
                 : messageIndex === sessionMessages.length - 1
@@ -304,18 +320,26 @@ export default function App() {
           </div>
         </div>
 
-        {/* Tarjeta de Mensaje: en móvil llena todo el resto de la mitad superior con tipografía grande */}
+        {/* Tarjeta de Mensaje: en móvil llena el resto de la mitad superior con tipografía grande */}
         <div
-          className={`w-full flex-1 md:flex-none min-h-0 overflow-y-auto bg-white/85 backdrop-blur-md border border-white/90 px-4 py-3 sm:px-5 sm:py-4 md:px-6 md:py-4 rounded-2xl shadow-lg transition-all duration-500 transform flex items-center justify-center ${
-            fadeMsg ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-          }`}
+          className={`w-full min-h-0 overflow-y-auto bg-white/85 backdrop-blur-md border border-white/90 rounded-2xl shadow-lg transition-all duration-500 transform flex items-center justify-center ${
+            isMobile ? 'flex-1 px-5 py-4' : 'px-6 py-4'
+          } ${fadeMsg ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}
         >
-          <div className="flex flex-col items-center justify-center text-center space-y-2.5 md:space-y-2 my-auto">
-            <p className="text-[17px] sm:text-xl md:text-lg text-gray-800 leading-snug font-medium">
+          <div className={`flex flex-col items-center justify-center text-center my-auto ${isMobile ? 'space-y-2.5' : 'space-y-2'}`}>
+            <p
+              className={`text-gray-800 leading-snug font-medium ${
+                isMobile ? 'text-[22px] sm:text-xl' : 'text-lg'
+              }`}
+            >
               &ldquo;{currentMessage.text}&rdquo;
             </p>
             {currentMessage.verse && (
-              <p className="text-sm sm:text-base md:text-sm text-rose-700 font-serif italic bg-rose-50/90 px-3.5 py-2 md:py-1.5 rounded-xl border border-rose-100">
+              <p
+                className={`text-rose-700 font-serif italic bg-rose-50/90 px-3.5 rounded-xl border border-rose-100 ${
+                  isMobile ? 'text-base py-2' : 'text-sm py-1.5'
+                }`}
+              >
                 {currentMessage.verse}
               </p>
             )}
