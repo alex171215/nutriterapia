@@ -11,29 +11,38 @@ if (window.location.search.includes('v=')) {
 }
 
 // En producción, verifica silenciosamente si existe un build más nuevo en GitHub Pages
-// para actualizar automáticamente sin que la usuaria tenga que pulsar Ctrl + Shift + R
+// al abrir o al volver a la pestaña, para actualizar sin que la usuaria pulse Ctrl+F5
 if (import.meta.env.PROD) {
   const currentBuildId = import.meta.env.VITE_APP_BUILD_ID
   const base = import.meta.env.BASE_URL || '/'
   const cleanBase = base.endsWith('/') ? base : `${base}/`
 
-  fetch(`${cleanBase}version.json?t=${Date.now()}`, { cache: 'no-store' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      const remoteBuildId = data?.buildId
-      if (!remoteBuildId || remoteBuildId === currentBuildId) return
+  const checkForUpdate = () => {
+    fetch(`${cleanBase}version.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const remoteBuildId = data?.buildId
+        if (!remoteBuildId || remoteBuildId === currentBuildId) return
 
-      const reloadKey = `nutri_reloaded_${remoteBuildId}`
-      if (sessionStorage.getItem(reloadKey)) return
-      sessionStorage.setItem(reloadKey, '1')
+        const reloadKey = `nutri_reloaded_${remoteBuildId}`
+        if (sessionStorage.getItem(reloadKey)) return
+        sessionStorage.setItem(reloadKey, '1')
 
-      const url = new URL(window.location.href)
-      url.searchParams.set('v', remoteBuildId)
-      window.location.replace(url.toString())
-    })
-    .catch(() => {
-      // Silencioso si está sin conexión
-    })
+        const url = new URL(window.location.href)
+        url.searchParams.set('v', remoteBuildId)
+        window.location.replace(url.toString())
+      })
+      .catch(() => {
+        // Silencioso si está sin conexión
+      })
+  }
+
+  checkForUpdate()
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkForUpdate()
+    }
+  })
 }
 
 createRoot(document.getElementById('root')).render(
