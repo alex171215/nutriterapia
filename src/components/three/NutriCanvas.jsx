@@ -1,4 +1,4 @@
-import { Component, Suspense } from 'react';
+import { Component, Suspense, useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import NutriModel from './NutriModel';
@@ -53,9 +53,19 @@ export default function NutriCanvas({
     }
   };
 
-  // Ajuste de cámara ligeramente más abierta para que NADA se corte ni toque la tarjeta superior
-  const cameraZ =
-    mode === 'burrito' || mode === 'drawing' ? 5.95 : mode === 'pomni' ? 5.75 : 5.5;
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // En móvil alejamos un poco la cámara para que Nutri se vea proporcionada en su mitad inferior
+  const baseZ = mode === 'burrito' || mode === 'drawing' ? 5.95 : mode === 'pomni' ? 5.75 : 5.5;
+  const cameraZ = isMobile ? baseZ + 1.05 : baseZ;
 
   return (
     <div
