@@ -272,11 +272,11 @@ export default function App() {
         <div className="w-[620px] h-[620px] bg-amber-200 rounded-full blur-3xl opacity-50 absolute mix-blend-multiply" />
       </div>
 
-      {/* FRANJA SUPERIOR: En móvil (incluso en modo escritorio del navegador) ocupa 50% para mensajes grandes */}
+      {/* FRANJA SUPERIOR: En móvil ocupa 30dvh para probar; en PC se mantiene igual */}
       <header
         ref={headerRef}
-        className={`z-20 w-full max-w-2xl mx-auto px-3.5 pt-2.5 flex flex-col items-center shrink-0 ${
-          isMobile ? 'h-[50dvh] gap-1.5' : 'px-4 pt-4 gap-2.5 h-auto'
+        className={`z-20 w-full max-w-2xl mx-auto px-3.5 pt-2 flex flex-col items-center shrink-0 ${
+          isMobile ? 'h-[30dvh] gap-1' : 'px-4 pt-4 gap-2.5 h-auto'
         }`}
       >
         <div className={`w-full text-center shrink-0 ${isMobile ? 'space-y-1' : 'space-y-1.5'}`}>
@@ -320,24 +320,24 @@ export default function App() {
           </div>
         </div>
 
-        {/* Tarjeta de Mensaje: en móvil llena el resto de la mitad superior con tipografía grande */}
+        {/* Tarjeta de Mensaje: en móvil se ajusta al espacio restante de 30dvh con scroll suave si es largo */}
         <div
           className={`w-full min-h-0 overflow-y-auto bg-white/85 backdrop-blur-md border border-white/90 rounded-2xl shadow-lg transition-all duration-500 transform flex items-center justify-center ${
-            isMobile ? 'flex-1 px-5 py-4' : 'px-6 py-4'
+            isMobile ? 'flex-1 px-4 py-2' : 'px-6 py-4'
           } ${fadeMsg ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}
         >
-          <div className={`flex flex-col items-center justify-center text-center my-auto ${isMobile ? 'space-y-2.5' : 'space-y-2'}`}>
+          <div className={`flex flex-col items-center justify-center text-center my-auto ${isMobile ? 'space-y-1.5' : 'space-y-2'}`}>
             <p
               className={`text-gray-800 leading-snug font-medium ${
-                isMobile ? 'text-[22px] sm:text-xl' : 'text-lg'
+                isMobile ? 'text-[15px]' : 'text-lg'
               }`}
             >
               &ldquo;{currentMessage.text}&rdquo;
             </p>
             {currentMessage.verse && (
               <p
-                className={`text-rose-700 font-serif italic bg-rose-50/90 px-3.5 rounded-xl border border-rose-100 ${
-                  isMobile ? 'text-base py-2' : 'text-sm py-1.5'
+                className={`text-rose-700 font-serif italic bg-rose-50/90 px-3 rounded-xl border border-rose-100 ${
+                  isMobile ? 'text-xs py-1' : 'text-sm py-1.5'
                 }`}
               >
                 {currentMessage.verse}
