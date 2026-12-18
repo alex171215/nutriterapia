@@ -270,23 +270,23 @@ export default function App() {
         <div className="w-[620px] h-[620px] bg-amber-200 rounded-full blur-3xl opacity-50 absolute mix-blend-multiply" />
       </div>
 
-      {/* FRANJA SUPERIOR: En móvil ocupa ~48% para mensajes amplios y legibles; en PC se mantiene compacta */}
+      {/* FRANJA SUPERIOR: En móvil ocupa 50% de la pantalla para mensajes grandes; en PC se mantiene igual */}
       <header
         ref={headerRef}
-        className="z-20 w-full max-w-2xl mx-auto px-3.5 md:px-4 pt-3 md:pt-4 flex flex-col items-center gap-2 md:gap-2.5 h-[48dvh] md:h-auto shrink-0"
+        className="z-20 w-full max-w-2xl mx-auto px-3.5 md:px-4 pt-2.5 md:pt-4 flex flex-col items-center gap-1.5 md:gap-2.5 h-[50dvh] md:h-auto shrink-0"
       >
         <div className="w-full text-center space-y-1 md:space-y-1.5 shrink-0">
-          <h1 className="text-xl md:text-3xl font-serif text-amber-900 opacity-90 flex items-center justify-center gap-1.5 md:gap-2">
+          <h1 className="text-lg sm:text-xl md:text-3xl font-serif text-amber-900 opacity-90 flex items-center justify-center gap-1.5 md:gap-2">
             <Sparkles className="text-amber-500 w-4 h-4 md:w-5 md:h-5" />
             Un momento de paz
             <Sparkles className="text-amber-500 w-4 h-4 md:w-5 md:h-5" />
           </h1>
-          <p className="text-amber-800/75 text-xs md:text-sm">
+          <p className="text-amber-800/75 text-[11px] sm:text-xs md:text-sm truncate px-2">
             {MODE_HINTS[activeMode] || 'Desliza tu ratón o tu dedo suavemente para acariciar a Nutri.'}
           </p>
 
-          <div className="w-full max-w-md mx-auto space-y-1">
-            <div className="bg-white/60 rounded-full h-2.5 shadow-inner overflow-hidden backdrop-blur-sm border border-white/70">
+          <div className="w-full max-w-md mx-auto space-y-0.5 md:space-y-1">
+            <div className="bg-white/60 rounded-full h-2 md:h-2.5 shadow-inner overflow-hidden backdrop-blur-sm border border-white/70">
               <div
                 className="h-full bg-gradient-to-r from-rose-300 to-amber-400 transition-all duration-300 ease-out"
                 style={{ width: `${progressPercentage}%` }}
@@ -304,18 +304,18 @@ export default function App() {
           </div>
         </div>
 
-        {/* Tarjeta de Mensaje: en móvil se expande al espacio restante de la mitad superior con letra más grande */}
+        {/* Tarjeta de Mensaje: en móvil llena todo el resto de la mitad superior con tipografía grande */}
         <div
-          className={`w-full flex-1 md:flex-none min-h-0 overflow-y-auto bg-white/80 backdrop-blur-md border border-white/85 px-5 py-4 md:px-6 md:py-4 rounded-2xl shadow-lg transition-all duration-500 transform flex items-center justify-center ${
+          className={`w-full flex-1 md:flex-none min-h-0 overflow-y-auto bg-white/85 backdrop-blur-md border border-white/90 px-4 py-3 sm:px-5 sm:py-4 md:px-6 md:py-4 rounded-2xl shadow-lg transition-all duration-500 transform flex items-center justify-center ${
             fadeMsg ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
           <div className="flex flex-col items-center justify-center text-center space-y-2.5 md:space-y-2 my-auto">
-            <p className="text-base sm:text-lg md:text-lg text-gray-800 leading-relaxed md:leading-snug font-medium">
+            <p className="text-[17px] sm:text-xl md:text-lg text-gray-800 leading-snug font-medium">
               &ldquo;{currentMessage.text}&rdquo;
             </p>
             {currentMessage.verse && (
-              <p className="text-sm md:text-sm text-rose-700 font-serif italic bg-rose-50/90 px-3.5 py-2 md:py-1.5 rounded-xl border border-rose-100">
+              <p className="text-sm sm:text-base md:text-sm text-rose-700 font-serif italic bg-rose-50/90 px-3.5 py-2 md:py-1.5 rounded-xl border border-rose-100">
                 {currentMessage.verse}
               </p>
             )}

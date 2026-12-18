@@ -1,5 +1,5 @@
 import { Component, Suspense, useState, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import NutriModel from './NutriModel';
 
@@ -25,6 +25,26 @@ class CanvasErrorBoundary extends Component {
   }
 }
 
+/**
+ * Ajusta dinámicamente la cámara en vivo cuando cambia el modo o el tamaño de pantalla
+ * (en React Three Fiber, la prop `camera` de <Canvas> solo aplica al montar).
+ */
+function ResponsiveCameraRig({ mode, isMobile }) {
+  const { camera } = useThree();
+
+  useEffect(() => {
+    const baseZ = mode === 'burrito' || mode === 'drawing' ? 5.95 : mode === 'pomni' ? 5.75 : 5.5;
+    const targetZ = isMobile ? baseZ + 1.45 : baseZ;
+    const targetY = isMobile ? 0.25 : 0.36;
+
+    camera.position.set(0, targetY, targetZ);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, mode, isMobile]);
+
+  return null;
+}
+
 export default function NutriCanvas({
   mode,
   isHappy,
@@ -32,6 +52,16 @@ export default function NutriCanvas({
   drawingProgress = 0,
   onPet,
 }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const handlePointerMove = (e) => {
     onPet(e.clientX, e.clientY);
   };
@@ -53,19 +83,9 @@ export default function NutriCanvas({
     }
   };
 
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  );
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  // En móvil alejamos un poco la cámara para que Nutri se vea proporcionada en su mitad inferior
   const baseZ = mode === 'burrito' || mode === 'drawing' ? 5.95 : mode === 'pomni' ? 5.75 : 5.5;
-  const cameraZ = isMobile ? baseZ + 1.05 : baseZ;
+  const initialZ = isMobile ? baseZ + 1.45 : baseZ;
+  const modelScale = isMobile ? 0.84 : 1;
 
   return (
     <div
@@ -80,10 +100,11 @@ export default function NutriCanvas({
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [0, 0.36, cameraZ], fov: 39 }}
+          camera={{ position: [0, isMobile ? 0.25 : 0.36, initialZ], fov: 39 }}
           gl={{ alpha: true, antialias: true }}
           className="w-full h-full"
         >
+          <ResponsiveCameraRig mode={mode} isMobile={isMobile} />
           <ambientLight intensity={0.92} color="#fff7ed" />
           <hemisphereLight args={['#fef3c7', '#fecdd3', 0.78]} />
           <directionalLight
@@ -96,16 +117,18 @@ export default function NutriCanvas({
           <directionalLight position={[-3.5, 2.5, -2.5]} intensity={0.45} color="#fda4af" />
 
           <Suspense fallback={null}>
-            <NutriModel
-              mode={mode}
-              isHappy={isHappy}
-              isMusicPlaying={isMusicPlaying}
-              drawingProgress={drawingProgress}
-            />
+            <group scale={modelScale} position={isMobile ? [-0.12, 0.08, 0] : [0, 0, 0]}>
+              <NutriModel
+                mode={mode}
+                isHappy={isHappy}
+                isMusicPlaying={isMusicPlaying}
+                drawingProgress={drawingProgress}
+              />
+            </group>
             <ContactShadows
-              position={[0, -1.25, 0]}
+              position={[0, isMobile ? -1.05 : -1.25, 0]}
               opacity={mode === 'floating' ? 0.14 : 0.28}
-              scale={5.8}
+              scale={isMobile ? 4.8 : 5.8}
               blur={2.4}
               far={3.0}
               color="#c2786d"

@@ -43,6 +43,11 @@ if (import.meta.env.PROD) {
       checkForUpdate()
     }
   })
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      checkForUpdate()
+    }
+  }, 15000)
 }
 
 createRoot(document.getElementById('root')).render(
